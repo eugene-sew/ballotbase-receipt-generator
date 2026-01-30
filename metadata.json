@@ -1,0 +1,5 @@
+{
+  "name": "BallotBase Receipt Gen",
+  "description": "A professional receipt generator and mailer for BallotBase, featuring digital signatures, PDF export via print, and AI-assisted service descriptions.",
+  "requestFramePermissions": []
+}
