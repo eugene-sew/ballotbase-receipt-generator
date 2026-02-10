@@ -14,14 +14,14 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Middleware
 app.use(cors({
-  origin: 'http://localhost:3001', // Frontend URL
-  credentials: true
+  origin: '*', // Frontend URL
+  // credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 
 // Function to generate PDF receipt HTML template
 function generatePDFHTML(receiptData) {
-  const { invoiceNumber, date, client, items, signatureDataUrl, notes } = receiptData;
+  const { invoiceNumber, date, client, items, signatureDataUrl, notes, documentType = 'RECEIPT' } = receiptData;
   const total = items.reduce((sum, item) => sum + (item.cost * item.quantity), 0);
   const subtotal = total; // No tax in this simple version
   const tax = 0;
@@ -61,7 +61,7 @@ function generatePDFHTML(receiptData) {
           align-items: flex-start;
           margin-bottom: 40px;
           padding-bottom: 20px;
-          border-bottom: 2px solid #0d9488;
+          border-bottom: 2px solid #2270EC;
         }
         .logo-section {
           display: flex;
@@ -71,14 +71,7 @@ function generatePDFHTML(receiptData) {
         .logo {
           width: 40px;
           height: 40px;
-          background: #0d9488;
-          border-radius: 6px;
-          color: white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: bold;
-          font-size: 20px;
+          object-fit: contain;
         }
         .company-name {
           font-size: 24px;
@@ -86,7 +79,7 @@ function generatePDFHTML(receiptData) {
           color: #111827;
         }
         .tagline {
-          color: #0d9488;
+          color: #2270EC;
           font-size: 13px;
           margin-top: 2px;
         }
@@ -122,7 +115,7 @@ function generatePDFHTML(receiptData) {
           line-height: 1.6;
         }
         .company-info {
-          color: #0d9488;
+          color: #2270EC;
           font-weight: 500;
         }
         table {
@@ -172,7 +165,7 @@ function generatePDFHTML(receiptData) {
           font-weight: bold;
         }
         .totals-row.total .amount {
-          color: #0d9488;
+          color: #2270EC;
           font-size: 24px;
         }
         .footer {
@@ -219,14 +212,14 @@ function generatePDFHTML(receiptData) {
       <div class="receipt">
         <div class="header">
           <div class="logo-section">
-            <div class="logo">B</div>
+            <img src="https://res.cloudinary.com/dsmezexhc/image/upload/v1770728678/bblogo_gra_upachd.png" class="logo" />
             <div>
               <div class="company-name">BallotBase</div>
               <div class="tagline">Secure Voting Platforms</div>
             </div>
           </div>
           <div class="receipt-label">
-            <div class="receipt-title">RECEIPT</div>
+            <div class="receipt-title">${documentType}</div>
             <div class="invoice-meta">
               <strong>#${invoiceNumber}</strong><br>
               ${new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' })}
@@ -315,6 +308,9 @@ app.post('/api/send-email', async (req, res) => {
       return res.status(400).json({ error: 'Receipt data is required' });
     }
 
+    const docType = receiptData.documentType || 'RECEIPT';
+    const docName = docType.charAt(0) + docType.slice(1).toLowerCase(); // Receipt, Invoice, Quote
+
     if (!receiptData.client?.email) {
       return res.status(400).json({ error: 'Client email is required' });
     }
@@ -332,13 +328,13 @@ app.post('/api/send-email', async (req, res) => {
 
     const emailHtmlContent = `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333;">
-        <h1 style="color: #0d9488;">BallotBase Receipt</h1>
+        <h1 style="color: #2270EC;">BallotBase ${docName}</h1>
         <p>Dear ${receiptData.client.name},</p>
-        <p>Thank you for your business. Please find your receipt <strong>#${receiptData.invoiceNumber}</strong> attached as a PDF.</p>
+        <p>Thank you for your business. Please find your ${docName.toLowerCase()} <strong>#${receiptData.invoiceNumber}</strong> attached as a PDF.</p>
         
         <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
           <thead>
-            <tr style="background-color: #f0f9fa; color: #0f766e;">
+            <tr style="background-color: #eef6ff; color: #1648a0;">
               <th style="padding: 8px; text-align: left;">Description</th>
               <th style="padding: 8px; text-align: center;">Qty</th>
               <th style="padding: 8px; text-align: right;">Cost</th>
@@ -351,7 +347,7 @@ app.post('/api/send-email', async (req, res) => {
           <tfoot>
             <tr>
               <td colspan="3" style="padding: 12px; text-align: right; font-weight: bold;">Total:</td>
-              <td style="padding: 12px; text-align: right; font-weight: bold; color: #0d9488;">₵${total.toFixed(2)}</td>
+              <td style="padding: 12px; text-align: right; font-weight: bold; color: #2270EC;">₵${total.toFixed(2)}</td>
             </tr>
           </tfoot>
         </table>
@@ -381,11 +377,11 @@ app.post('/api/send-email', async (req, res) => {
     const { data, error } = await resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL,
       to: [receiptData.client.email],
-      subject: `Receipt #${receiptData.invoiceNumber} from BallotBase`,
+      subject: `${docName} #${receiptData.invoiceNumber} from BallotBase`,
       html: emailHtmlContent,
       attachments: [
         {
-          filename: `Receipt-${receiptData.invoiceNumber}.pdf`,
+          filename: `${docName}-${receiptData.invoiceNumber}.pdf`,
           content: pdfBuffer
         }
       ]

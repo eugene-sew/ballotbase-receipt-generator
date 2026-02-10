@@ -8,6 +8,7 @@ import { expandDescription } from './services/geminiService';
 
 const initialData: ReceiptData = {
   invoiceNumber: `INV-${Math.floor(Math.random() * 10000)}`,
+  documentType: 'RECEIPT',
   date: new Date().toISOString().split('T')[0],
   client: {
     name: '',
@@ -94,8 +95,8 @@ const App: React.FC = () => {
       {/* LEFT: Editor Panel (Hidden on Print) */}
       <div className="w-full md:w-5/12 lg:w-4/12 bg-white border-r border-gray-200 h-auto md:h-screen overflow-y-auto p-6 no-print shadow-xl z-20">
         <div className="flex items-center gap-2 mb-8">
-            <div className="w-8 h-8 bg-brand-600 rounded flex items-center justify-center text-white overflow-hidden">
-                <img src="logo.png" alt="B" className="w-full h-full object-cover" />
+            <div className="w-8 h-8 rounded flex items-center justify-center overflow-hidden">
+                <img src="https://res.cloudinary.com/dsmezexhc/image/upload/v1770728678/bblogo_gra_upachd.png" alt="B" className="w-full h-full object-contain" />
             </div>
             <h2 className="text-xl font-bold text-gray-900">Receipt Gen</h2>
         </div>
@@ -105,7 +106,25 @@ const App: React.FC = () => {
         <div className="space-y-8">
           
           {/* Section: Metadata */}
-          <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg border border-gray-100">
+          <div className="space-y-4 p-4 bg-gray-50 rounded-lg border border-gray-100">
+            {/* Document Type Toggle */}
+            <div className="flex bg-gray-200 p-1 rounded-lg">
+              {(['RECEIPT', 'INVOICE', 'QUOTE'] as const).map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setData(prev => ({ ...prev, documentType: type }))}
+                  className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all ${
+                    data.documentType === type 
+                      ? 'bg-white text-brand-600 shadow-sm' 
+                      : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Invoice #</label>
               <input 
@@ -124,6 +143,7 @@ const App: React.FC = () => {
                 className="w-full text-sm bg-transparent border-b border-gray-300 focus:border-brand-500 focus:outline-none py-1"
               />
             </div>
+          </div>
           </div>
 
           {/* Section: Client Info */}
@@ -261,12 +281,12 @@ const App: React.FC = () => {
                     ) : status === SendingStatus.SUCCESS ? (
                         <>Sent!</>
                     ) : (
-                        <><Send size={18} /> Email Receipt</>
+                        <><Send size={18} /> Email {data.documentType === 'RECEIPT' ? 'Receipt' : data.documentType === 'INVOICE' ? 'Invoice' : 'Quote'}</>
                     )}
                 </button>
             </div>
             {status === SendingStatus.SUCCESS && (
-                <p className="text-center text-xs text-green-600 mt-2">Receipt emailed to {data.client.email}</p>
+                <p className="text-center text-xs text-green-600 mt-2">{data.documentType === 'RECEIPT' ? 'Receipt' : data.documentType === 'INVOICE' ? 'Invoice' : 'Quote'} emailed to {data.client.email}</p>
             )}
           </div>
           

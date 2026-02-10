@@ -23,7 +23,7 @@ const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data }) => {
           <div className="flex items-center gap-3">
              {/* Logo */}
              <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-sm border border-gray-100 overflow-hidden">
-                <img src="logo.png" alt="BallotBase Logo" className="w-full h-full object-contain" />
+                <img src="https://res.cloudinary.com/dsmezexhc/image/upload/v1770728678/bblogo_gra_upachd.png" alt="BallotBase Logo" className="w-full h-full object-contain" />
              </div>
              <div>
                 <h1 className="text-3xl font-bold text-gray-900 tracking-tight">BallotBase</h1>
@@ -31,7 +31,7 @@ const ReceiptPreview: React.FC<ReceiptPreviewProps> = ({ data }) => {
              </div>
           </div>
           <div className="text-right">
-            <h2 className="text-4xl font-light text-gray-300 uppercase tracking-widest">Receipt</h2>
+            <h2 className="text-4xl font-light text-gray-300 uppercase tracking-widest">{data.documentType}</h2>
             <p className="text-gray-500 mt-1">#{data.invoiceNumber}</p>
             <p className="text-gray-500 text-sm">{data.date}</p>
           </div>

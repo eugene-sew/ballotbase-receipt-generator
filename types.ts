@@ -15,6 +15,7 @@ export interface ClientInfo {
 
 export interface ReceiptData {
   invoiceNumber: string;
+  documentType: 'RECEIPT' | 'INVOICE' | 'QUOTE';
   date: string;
   client: ClientInfo;
   items: ReceiptItem[];

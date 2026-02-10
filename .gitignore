@@ -26,3 +26,5 @@ dist-ssr
 *.env*
 server/.env
 client/.env
+server/test-api.js
+server/test-pdf.js
